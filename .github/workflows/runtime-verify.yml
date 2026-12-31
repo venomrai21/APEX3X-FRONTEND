@@ -11,7 +11,7 @@ permissions:
 jobs:
   browser-smoke:
     name: Verify Cloudflare Pages React runtime
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -100,6 +100,54 @@ jobs:
           }
 
           console.log('Business Profile tooltip hover behavior verified.');
+
+          await page.evaluate(() => localStorage.removeItem('apex3x.theme'));
+          await page.reload({ waitUntil: 'networkidle' });
+          const appearanceTrigger = page.getByRole('button', { name: 'Appearance settings' });
+          if (await appearanceTrigger.count() !== 1) {
+            throw new Error('Appearance settings control was not rendered.');
+          }
+          const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+          if (initialTheme !== 'premium') {
+            throw new Error(`Expected Premium as the default theme, received ${initialTheme}.`);
+          }
+
+          await appearanceTrigger.click();
+          const lightTheme = page.getByRole('radio', { name: /Light/ });
+          const darkTheme = page.getByRole('radio', { name: /Dark/ });
+          const premiumTheme = page.getByRole('radio', { name: /Premium/ });
+          if (await lightTheme.count() !== 1 || await darkTheme.count() !== 1 || await premiumTheme.count() !== 1) {
+            throw new Error('The appearance panel must expose exactly Light, Dark and Premium options.');
+          }
+
+          await lightTheme.click();
+          await page.waitForFunction(() =>
+            document.documentElement.dataset.theme === 'light' &&
+            document.documentElement.style.colorScheme === 'light' &&
+            localStorage.getItem('apex3x.theme') === 'light'
+          );
+
+          await darkTheme.click();
+          await page.waitForFunction(() =>
+            document.documentElement.dataset.theme === 'dark' &&
+            document.documentElement.style.colorScheme === 'dark' &&
+            localStorage.getItem('apex3x.theme') === 'dark'
+          );
+
+          await premiumTheme.click();
+          await page.waitForFunction(() =>
+            document.documentElement.dataset.theme === 'premium' &&
+            document.documentElement.style.colorScheme === 'dark' &&
+            localStorage.getItem('apex3x.theme') === 'premium'
+          );
+
+          await page.reload({ waitUntil: 'networkidle' });
+          const persistedTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+          if (persistedTheme !== 'premium') {
+            throw new Error(`Theme selection did not persist after reload: ${persistedTheme}.`);
+          }
+
+          console.log('Light, Dark and Premium theme switching and persistence verified.');
 
           await browser.close();
           EOF
