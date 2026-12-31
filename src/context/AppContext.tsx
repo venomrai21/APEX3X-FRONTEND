@@ -2,7 +2,9 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { NavItemKey, Organisation, User, Workspace } from '../types';
 import { api, setActiveWorkspaceId } from '../api/client';
 
-export type ThemeMode = 'dark';
+export type ThemeMode = 'light' | 'dark' | 'premium';
+export const THEME_STORAGE_KEY = 'apex3x.theme';
+export const DEFAULT_THEME: ThemeMode = 'premium';
 
 export interface ToastMessage {
   id: string;
@@ -12,6 +14,8 @@ export interface ToastMessage {
 }
 
 interface AppContextType {
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
   organisation: Organisation;
   updateOrganisation: (data: Partial<Organisation>) => void;
   currentWorkspace: Workspace | null;
@@ -55,13 +59,29 @@ const createEmptyWorkspaceState = (): { current: Workspace | null; available: Wo
   available: [],
 });
 
-const applyTheme = () => {
+const isValidTheme = (value: string | null): value is ThemeMode =>
+  value === 'light' || value === 'dark' || value === 'premium';
+
+const readStoredTheme = (): ThemeMode => {
+  if (typeof window === 'undefined') return DEFAULT_THEME;
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return isValidTheme(stored) ? stored : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+};
+
+const applyTheme = (theme: ThemeMode) => {
   if (typeof document === 'undefined') return;
-  document.documentElement.dataset.theme = 'dark';
-  document.documentElement.style.colorScheme = 'dark';
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.classList.toggle('dark', theme !== 'light');
+  root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [theme, setThemeState] = useState<ThemeMode>(() => readStoredTheme());
   const [organisation, setOrganisation] = useState<Organisation>(INITIAL_ORGANISATION);
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(() => createEmptyWorkspaceState().current);
   const [availableWorkspaces, setAvailableWorkspaces] = useState<Workspace[]>(() => createEmptyWorkspaceState().available);
@@ -74,6 +94,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [subWorkspaceOpen, setSubWorkspaceOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const setTheme = (nextTheme: ThemeMode) => {
+    setThemeState(nextTheme);
+    applyTheme(nextTheme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+  };
 
   const updateOrganisation = (data: Partial<Organisation>) => {
     setOrganisation(previous => ({ ...previous, ...data }));
@@ -150,7 +180,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   useEffect(() => {
-    applyTheme();
+    applyTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === THEME_STORAGE_KEY && isValidTheme(event.newValue)) {
+        setThemeState(event.newValue);
+        applyTheme(event.newValue);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   useEffect(() => {
@@ -166,6 +207,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   return (
     <AppContext.Provider value={{
+      theme,
+      setTheme,
       organisation,
       updateOrganisation,
       currentWorkspace,

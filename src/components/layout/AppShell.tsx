@@ -10,6 +10,7 @@ import { NotificationDrawer } from './NotificationDrawer';
 import { OnboardingModal } from './OnboardingModal';
 import { SubWorkspaceModal } from './SubWorkspaceModal';
 import { useSidebarInteraction } from './useSidebarInteraction';
+import { AppearanceMenu } from './AppearanceMenu';
 
 interface NavSection { title: string; items: { key: NavItemKey; label: string; icon: React.ReactNode; badge?: string }[]; }
 
@@ -165,6 +166,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="hidden lg:block"><NavigationMenu sections={navSections} activeKey={activeNav} onSelect={selectNav} /></div>
         <button onClick={() => setCommandPaletteOpen(true)} className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-brand)]" aria-label="Open search" title="Search"><Search className="w-3.5 h-3.5" /></button>
         <button onClick={() => setNotificationDrawerOpen(true)} className="relative p-2 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-brand)]" title="Decision feed" aria-label="Open decision feed"><Bell className="w-4 h-4" /></button>
+        <AppearanceMenu />
         <button
           onClick={() => { setWorkspaceMenuOpen(false); setActiveNav('business_profile'); }}
           className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] text-[11px] font-medium border bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring-brand)]"
