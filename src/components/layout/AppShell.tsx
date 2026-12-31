@@ -101,7 +101,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const drawerTransform = dragX !== null ? `translateX(${dragX}px)` : mobileOpen ? 'translateX(0)' : 'translateX(-100%)';
   const drawerTransition = dragX === null ? 'transform 280ms cubic-bezier(0.4, 0, 0.2, 1)' : 'none';
 
-  return <div className="h-screen min-h-0 overflow-hidden bg-[var(--background)] text-[var(--text-primary)] flex flex-col antialiased selection:bg-white/15 selection:text-white">
+  return <div className="h-screen min-h-0 overflow-hidden bg-[var(--background)] text-[var(--text-primary)] flex flex-col antialiased selection:bg-[var(--selection-bg)] selection:text-[var(--text-primary)]">
     <a href="#apex-main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-[var(--bg-brand)] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--text-on-brand)]">Skip to main content</a>
     <header role="banner" className="h-14 shrink-0 border-b border-[var(--border)] bg-[var(--background)] flex items-center justify-between px-3 sm:px-5 lg:px-6 z-40">
       <div className="flex min-w-0 items-center">
